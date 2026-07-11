@@ -1,8 +1,164 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model SCT_SD_TASK2.Models.GuessGame
+
+@{
+    ViewData["Title"] = "Can You Outsmart Me?";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="game-container">
+
+    <h1>🤖 Can You Outsmart Me?</h1>
+
+    <p>
+        I've picked a secret number between <strong>1 and 100</strong>.
+    </p>
+    @if (Model.GameWon)
+{
+    <div class="victory-card">
+
+        <h2>🎉 YOU WON!</h2>
+
+        <h4>🏆 You outsmarted me!</h4>
+
+        <p>🔢 Secret Number: <strong>@Model.SecretNumber</strong></p>
+
+        <p>🎯 Attempts: <strong>@Model.Attempts</strong></p>
+
+        <p>⭐ Difficulty: <strong>@Model.Difficulty</strong></p>
+
+        <form asp-action="Index" method="get">
+            <button type="submit">
+                🔄 Play Again
+            </button>
+        </form>
+
+    </div>
+}
+    else if (!Model.GameStarted)
+    {
+        <form asp-action="Index" method="post">
+
+            <h3>🎮 Choose Difficulty</h3>
+
+            <div class="difficulty-container">
+
+                <div class="difficulty-option">
+                    <input asp-for="Difficulty" type="radio" value="Easy" checked />
+                    <label>🟢 Easy</label>
+                    <small>Starts with 2 clues</small>
+                </div>
+
+                <div class="difficulty-option">
+                    <input asp-for="Difficulty" type="radio" value="Medium" />
+                    <label>🟡 Medium</label>
+                    <small>Starts with 1 clue</small>
+                </div>
+
+                <div class="difficulty-option">
+                    <input asp-for="Difficulty" type="radio" value="Hard" />
+                    <label>🔴 Hard</label>
+                    <small>No initial clues</small>
+                </div>
+
+            </div>
+
+            <br />
+
+            <input type="hidden" asp-for="GameStarted" value="true" />
+
+            <button type="submit">
+                🚀 Start Game
+            </button>
+
+        </form>
+    }
+    else
+    {
+        <form asp-action="Index" method="post">
+
+            <input type="hidden" asp-for="GameStarted" />
+            <input type="hidden" asp-for="Difficulty" />
+
+            @foreach (var clue in Model.Clues)
+            {
+                <div class="clue-box">
+                    💡 @clue
+                </div>
+            }
+
+            <br />
+
+            <input asp-for="UserGuess"
+                   type="number"
+                   placeholder="Enter your guess..." />
+
+            <br /><br />
+
+            <button type="submit">
+                🎯 Guess
+            </button>
+
+        </form>
+
+        <br />
+
+        @if (Model.ResultMessage == "🎉 YOU WON!")
+        {
+            <div class="victory-card">
+
+                <h2>🎉 YOU WON!</h2>
+
+                <h4>🏆 You outsmarted me!</h4>
+
+                <br />
+
+                <p>
+                    🔢 Secret Number :
+                    <strong>@Model.SecretNumber</strong>
+                </p>
+
+                <p>
+                    🎯 Attempts :
+                    <strong>@Model.Attempts</strong>
+                </p>
+
+                <p>
+                    ⭐ Difficulty :
+                    <strong>@Model.Difficulty</strong>
+                </p>
+
+                <br />
+
+                <form asp-action="Index" method="get">
+                    <button type="submit">
+                        🔄 Play Again
+                    </button>
+                </form>
+
+            </div>
+        }
+        else
+        {
+            @if (!string.IsNullOrEmpty(Model.ResultMessage))
+            {
+                <h3>@Model.ResultMessage</h3>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.FunnyMessage))
+            {
+                <p class="funny">@Model.FunnyMessage</p>
+            }
+        }
+
+        <p class="attempt">
+            🎯 Attempts :
+            <strong>@Model.Attempts</strong>
+        </p>
+    }
+
 </div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
